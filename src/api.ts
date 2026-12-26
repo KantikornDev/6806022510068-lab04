@@ -12,4 +12,18 @@
 //   - removeRequest(id)             DELETE /api/items/:id
 //   ทำสำเร็จแล้ว server ตอบ 204 ไม่มีเนื้อหา (ยกเว้นเพิ่ม) จึงไม่ต้อง res.json()
 
-export {};
+// โครงสร้างข้อมูลอุปกรณ์จาก API (หากโปรเจกต์มีไฟล์ types อยู่แล้ว ให้เปลี่ยนเป็น import type แทน)
+import type { Equipment } from "./types";
+// CP1: ดึงรายการอุปกรณ์ทั้งหมดด้วย GET /api/items
+export async function getItems(): Promise<Equipment[]> {
+  // ส่งคำขอ GET ไปยัง API
+  const res = await fetch("/api/items");
+
+  // ตรวจ res.ok เพราะ fetch ไม่ถือว่า 404/500/502 เป็น error เอง
+  if (!res.ok) {
+    throw new Error(`โหลดไม่สำเร็จ (${res.status})`);
+  }
+
+  // แปลงผลลัพธ์ JSON เป็นอาเรย์ของ Equipment
+  return res.json();
+}
