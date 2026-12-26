@@ -14,59 +14,18 @@
 //
 // CP3 ใส่ <AddForm /> เหนือบรรทัดสรุป แล้วเขียน mutation ใน AddForm.tsx และ EquipmentRow.tsx
 
-import { useEffect, useState } from "react";
+import { useQuery } from "@tanstack/react-query";
 import { getItems } from "./api";
-import type { Equipment } from "./types";
 import { listAvailable } from "./domain/borrowRules";
 import { EquipmentList } from "./components/EquipmentList";
 
 export default function App() {
-  // CP1: state 3 ตัวตามสเปก (items, loading เริ่มที่ true, error เริ่มที่ "")
-  const [items, setItems] = useState<Equipment[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState("");
+  const { data, isPending, isError, error } = useQuery({
+    queryKey: ["items"],
+    queryFn: getItems,
+  });
 
-  useEffect(() => {
-    // ธงกัน race condition หาก component unmount หรือ effect รันซ้ำก่อนคำตอบมาถึง
-    let ignore = false;
-
-    async function load() {
-      // รีเซ็ตสถานะก่อนเริ่มเรียก API
-      setLoading(true);
-      setError("");
-
-      try {
-        // ดึงรายการอุปกรณ์จาก ./api (หาก res.ok เป็น false จะ throw Error)
-        const data = await getItems();
-
-        // อัปเดต state เฉพาะเมื่อ effect นี้ยังไม่ถูกยกเลิก
-        if (!ignore) {
-          setItems(data);
-        }
-      } catch (err) {
-        // เก็บข้อความ error สำหรับแสดงใน <p role="alert">
-        if (!ignore) {
-          setError(err instanceof Error ? err.message : "โหลดไม่สำเร็จ");
-        }
-      } finally {
-        // ปิดสถานะกำลังโหลดเมื่อจบทั้งกรณีสำเร็จและผิดพลาด
-        if (!ignore) {
-          setLoading(false);
-        }
-      }
-    }
-
-    // เรียก load() ข้างใน (ห้ามส่ง async function ให้ useEffect ตรง ๆ)
-    load();
-
-    // cleanup เมื่อ unmount เพื่อไม่ให้ setState ซ้อนหลังออกจากหน้า
-    return () => {
-      ignore = true;
-    };
-  }, []);
-
-  // CP1: สถานะกำลังโหลด
-  if (loading) {
+  if (isPending) {
     return (
       <main>
         <h1>ระบบยืม-คืนอุปกรณ์</h1>
@@ -75,20 +34,18 @@ export default function App() {
     );
   }
 
-  // CP1: สถานะผิดพลาด
-  if (error) {
+  if (isError) {
     return (
       <main>
         <h1>ระบบยืม-คืนอุปกรณ์</h1>
-        <p role="alert">{error}</p>
+        <p role="alert">{error.message}</p>
       </main>
     );
   }
 
-  // CP1: นับจำนวนอุปกรณ์ที่ว่างด้วย listAvailable จาก ./domain/borrowRules
+  const items = data ?? [];
   const availableCount = listAvailable(items).length;
 
-  // CP1: สถานะสำเร็จ
   return (
     <main>
       <h1>ระบบยืม-คืนอุปกรณ์</h1>
