@@ -17,6 +17,7 @@
 import { useQuery } from "@tanstack/react-query";
 import { getItems } from "./api";
 import { listAvailable } from "./domain/borrowRules";
+import { AddForm } from "./components/AddForm";
 import { EquipmentList } from "./components/EquipmentList";
 
 export default function App() {
@@ -49,6 +50,7 @@ export default function App() {
   return (
     <main>
       <h1>ระบบยืม-คืนอุปกรณ์</h1>
+      <AddForm />
       <p>
         มีอุปกรณ์ {items.length} รายการ · ว่าง {availableCount}
       </p>
